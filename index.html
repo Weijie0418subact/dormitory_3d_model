@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>宿舍床位與衣櫃互動 3D 模擬器（精準實測尺寸）</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js",
+        "three/addons/": "/node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="viewport"></div>
+  <div id="label-layer"></div>
+
+  <!-- Top Left Bar -->
+  <div class="top-bar">
+    <div class="brand-pill">
+      <div>
+        <div class="brand-title">宿舍獨立床位 3D 互動模型</div>
+        <div class="brand-sub">左牆距 2.5 cm · 床架 200 cm · 右牆距 1.0 cm · 1:1 真實比例</div>
+      </div>
+    </div>
+    <button id="btn-dim-master" class="dim-master-btn active" title="切換顯示床位所有實測公分數">
+      <span>📐</span>
+      <span id="btn-dim-master-text">顯示尺寸 (cm)：開</span>
+    </button>
+    <button id="btn-isolate-bed" class="dim-master-btn" title="隱藏牆壁、地板與室友床位，僅保留我的床位與書桌燈">
+      <span>🎯</span>
+      <span id="btn-isolate-bed-text">只顯示我的床位：關</span>
+    </button>
+  </div>
+
+  <!-- Collapsed panel reopen button -->
+  <button id="btn-open-panel" class="panel-toggle-btn" style="display:none;">☰ 開啟控制面板</button>
+
+  <!-- Right Control Panel -->
+  <aside id="control-panel" class="panel">
+    <div class="panel-header">
+      <h2>互動控制與空間測試</h2>
+      <button id="btn-close-panel" class="icon-btn" title="收合面板">✕</button>
+    </div>
+
+    <div class="panel-body">
+      <!-- 1. Camera Presets -->
+      <div class="section">
+        <div class="section-title">🎥 視角切換</div>
+        <div class="btn-grid">
+          <button class="chip-btn active" data-cam="photo">實拍視角</button>
+          <button class="chip-btn" data-cam="wardrobe">衣櫃與梯子縫隙</button>
+          <button class="chip-btn" data-cam="desk">書桌與燈具區</button>
+          <button class="chip-btn" data-cam="top">俯視平面圖</button>
+          <button class="chip-btn" data-cam="room" style="grid-column: span 2;">宿舍完整全景（含室友床位）</button>
+        </div>
+      </div>
+
+      <!-- 2. Interactive Wardrobe Doors & Drawers -->
+      <div class="section">
+        <div class="section-title">
+          <span>🚪 衣櫃門與抽屜互動</span>
+          <button id="btn-wardrobe-all" class="chip-btn" style="padding:3px 8px;font-size:11px;">全開 / 全關</button>
+        </div>
+
+        <div>
+          <div class="row"><span>衣櫃左門角度</span><span id="val-doorL" class="val">0°</span></div>
+          <input id="sl-doorL" type="range" min="0" max="115" value="0" />
+        </div>
+
+        <div>
+          <div class="row"><span>衣櫃右門角度</span><span id="val-doorR" class="val">0°</span></div>
+          <input id="sl-doorR" type="range" min="0" max="115" value="0" />
+        </div>
+
+        <div>
+          <div class="row"><span>衣櫃下抽屜（雙把手）拉出</span><span id="val-wDrawer" class="val">0 cm</span></div>
+          <input id="sl-wDrawer" type="range" min="0" max="42" value="0" />
+        </div>
+
+        <div class="btn-grid">
+          <button id="btn-mid-drawer" class="chip-btn">書桌中抽屜</button>
+          <button id="btn-kb-tray" class="chip-btn">書桌鍵盤架</button>
+        </div>
+
+        <label class="toggle-label">
+          <span>顯示開門迴轉半徑與梯間淨空</span>
+          <input id="chk-clearance" type="checkbox" checked />
+        </label>
+      </div>
+
+      <!-- 3. Wardrobe <-> Ladder Storage Tester -->
+      <div class="section">
+        <div class="section-title">
+          <span>📦 梯間置物測試（衣櫃↔梯子）</span>
+          <input id="chk-test-item" type="checkbox" />
+        </div>
+
+        <div id="test-item-controls" style="display:none; flex-direction:column; gap:8px;">
+          <div class="btn-grid-3">
+            <button class="chip-btn" data-preset="40,32,48">洗衣籃</button>
+            <button class="chip-btn" data-preset="34,24,54">除濕機</button>
+            <button class="chip-btn" data-preset="45,35,30">收納箱</button>
+            <button class="chip-btn" data-preset="36,23,55">登機箱</button>
+            <button class="chip-btn" data-preset="48,30,72">28吋箱</button>
+            <button class="chip-btn" data-preset="26,26,38">垃圾桶</button>
+          </div>
+
+          <div>
+            <div class="row"><span>物品寬度 W</span><span id="val-itemW" class="val">40 cm</span></div>
+            <input id="sl-itemW" type="range" min="15" max="80" value="40" />
+          </div>
+          <div>
+            <div class="row"><span>物品深度 D</span><span id="val-itemD" class="val">32 cm</span></div>
+            <input id="sl-itemD" type="range" min="15" max="65" value="32" />
+          </div>
+          <div>
+            <div class="row"><span>物品高度 H</span><span id="val-itemH" class="val">48 cm</span></div>
+            <input id="sl-itemH" type="range" min="15" max="125" value="48" />
+          </div>
+          <div>
+            <div class="row"><span>左右位置 X（衣櫃內）</span><span id="val-itemX" class="val">58 cm</span></div>
+            <input id="sl-itemX" type="range" min="15" max="86" value="58" />
+          </div>
+          <div>
+            <div class="row"><span>距衣櫃前緣距離</span><span id="val-itemZ" class="val">22 cm</span></div>
+            <input id="sl-itemZ" type="range" min="0" max="65" value="22" />
+          </div>
+
+          <div id="item-collision-status" class="status-box"></div>
+        </div>
+      </div>
+
+      <!-- 4. Dimensions Sub-toggles -->
+      <div class="section">
+        <div class="section-title">📐 尺寸標註群組 (cm)</div>
+        <label class="toggle-label">
+          <span>🟡 床架與牆距 (200 / 140 / 2.5 / 1.0 cm)</span>
+          <input id="chk-dim-bed" type="checkbox" checked />
+        </label>
+        <label class="toggle-label">
+          <span>🔵 衣櫃與斜梯 (80 / 46 / 40 / 84 cm)</span>
+          <input id="chk-dim-ladder" type="checkbox" checked />
+        </label>
+        <label class="toggle-label">
+          <span>🟢 書桌、書架與燈具 (108 / 103 / 68 / 45 cm)</span>
+          <input id="chk-dim-desk" type="checkbox" checked />
+        </label>
+      </div>
+
+      <!-- 5. Lighting & Room Context -->
+      <div class="section">
+        <div class="section-title">💡 光照與房間環境</div>
+        <div class="btn-grid-3">
+          <button class="chip-btn active" data-light="day">白天開燈</button>
+          <button class="chip-btn" data-light="night">夜間頂燈</button>
+          <button class="chip-btn" data-light="lamp">僅開檯燈</button>
+        </div>
+        <label class="toggle-label">
+          <span>書桌檯燈（暖白 LED 燈泡）</span>
+          <input id="chk-desk-lamp" type="checkbox" checked />
+        </label>
+        <label class="toggle-label">
+          <span>🎯 只顯示我的床位模型與書桌燈</span>
+          <input id="chk-isolate-bed" type="checkbox" />
+        </label>
+        <label class="toggle-label">
+          <span>顯示完整宿舍房間（室友床位與衛浴）</span>
+          <input id="chk-room-context" type="checkbox" checked />
+        </label>
+        <label class="toggle-label">
+          <span>顯示上舖床墊與枕頭</span>
+          <input id="chk-bedding" type="checkbox" checked />
+        </label>
+        <button id="btn-export-glb" class="chip-btn" style="margin-top:4px;">💾 匯出精細床位 GLB 檔</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="hint-bar">
+    滑鼠左鍵旋轉 · 右鍵平移 · 滾輪縮放 · <b>直接點擊 3D 衣櫃門 / 雙把手下抽屜 / 檯燈</b>即可開關
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

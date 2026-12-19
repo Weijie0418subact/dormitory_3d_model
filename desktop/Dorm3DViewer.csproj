@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Dorm3DViewer</AssemblyName>
+    <Product>宿舍獨立床位 3D 互動模擬器</Product>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3179.45" />
+  </ItemGroup>
+
+  <!-- Embed all web app files & minimal Three.js ES modules directly inside the single .exe -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\index.html" LogicalName="web/index.html" />
+    <EmbeddedResource Include="..\styles.css" LogicalName="web/styles.css" />
+    <EmbeddedResource Include="..\js\app.js" LogicalName="web/js/app.js" />
+    <EmbeddedResource Include="..\js\textures.js" LogicalName="web/js/textures.js" />
+    <EmbeddedResource Include="..\js\myBedUnit.js" LogicalName="web/js/myBedUnit.js" />
+    <EmbeddedResource Include="..\js\dormRoom.js" LogicalName="web/js/dormRoom.js" />
+    <EmbeddedResource Include="..\js\dimensions.js" LogicalName="web/js/dimensions.js" />
+
+    <EmbeddedResource Include="..\node_modules\three\build\three.module.js" LogicalName="web/node_modules/three/build/three.module.js" />
+    <EmbeddedResource Include="..\node_modules\three\build\three.core.js" LogicalName="web/node_modules/three/build/three.core.js" />
+    <EmbeddedResource Include="..\node_modules\three\examples\jsm\controls\OrbitControls.js" LogicalName="web/node_modules/three/examples/jsm/controls/OrbitControls.js" />
+    <EmbeddedResource Include="..\node_modules\three\examples\jsm\renderers\CSS2DRenderer.js" LogicalName="web/node_modules/three/examples/jsm/renderers/CSS2DRenderer.js" />
+    <EmbeddedResource Include="..\node_modules\three\examples\jsm\environments\RoomEnvironment.js" LogicalName="web/node_modules/three/examples/jsm/environments/RoomEnvironment.js" />
+    <EmbeddedResource Include="..\node_modules\three\examples\jsm\exporters\GLTFExporter.js" LogicalName="web/node_modules/three/examples/jsm/exporters/GLTFExporter.js" />
+  </ItemGroup>
+
+</Project>
